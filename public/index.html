@@ -1130,7 +1130,6 @@ html:not(.desk) #main .nav button>span{width:27px;height:27px}
       <div class="mlist2">
         <button class="wrow" id="mMember" type="button"><img src="img/crown.png" alt=""><span><b>Membership</b><small id="mMemberS"></small></span><span class="chev" data-ic="chev"></span></button>
         <button class="wrow" id="mGames" type="button"><img src="img/memo.png" alt=""><span><b>Game history</b><small>Every game you finish</small></span><span class="chev" data-ic="chev"></span></button>
-        <button class="wrow" id="mCode" type="button"><img src="img/key.png" alt=""><span><b>Redeem a code</b><small>Unlock Plus with a code</small></span><span class="chev" data-ic="chev"></span></button>
       </div>
       <div class="rows" id="aRows"></div>
       <div class="mebtns"><button class="pill" id="signout" type="button">Sign out</button>
@@ -1207,7 +1206,7 @@ html:not(.desk) #main .nav button>span{width:27px;height:27px}
 
   <!-- paywall: full-screen, CTA pinned -->
   <div class="modal pwall" id="pay" role="dialog" aria-modal="true" aria-labelledby="payT"><div class="pwv">
-    <div class="pwtop"><button class="pwx" id="payX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="pwlink" id="restore" type="button">Have a code?</button></div>
+    <div class="pwtop"><button class="pwx" id="payX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="pwbody">
       <div class="pwhero"><img class="pc1" src="img/p/bQ.svg" alt=""><span class="pk pkm" data-ic="queen"></span><img class="pc2" src="img/p/wN.svg" alt=""></div>
       <h2 id="payT">Rechess <span>Plus</span></h2>
@@ -1219,8 +1218,6 @@ html:not(.desk) #main .nav button>span{width:27px;height:27px}
       <div class="plans" id="plans" role="radiogroup" aria-label="Plan">
         <button class="plan on" data-p="life" type="button" role="radio"><i class="rad"></i><span class="pl"><b>Lifetime</b><small>Pay once, keep Plus forever</small></span><span class="pr"><b>$9.99</b><small>one time</small></span><span class="pb">No subscription</span></button>
       </div>
-      <div class="redeem" id="redeem" hidden><input class="ffield" id="rcode" placeholder="KITE-XXXX-XXXX-XX" autocapitalize="characters" spellcheck="false" aria-label="Plus code"><button class="postbtn" id="rGo" type="button">Redeem</button></div>
-      <div class="err" id="rErr" role="alert"></div>
     </div>
     <div class="pwfoot">
       <button class="btn" id="payGo" type="button"><span class="lbl">Unlock for $9.99</span></button>
@@ -1792,7 +1789,7 @@ function renderGames(){const L=games(),B=L.filter(g=>g.mode==='bot'),wins=B.filt
   :`<div class="gempty">No games yet. Go play one.</div>`}
 $('meBanner').addEventListener('click',()=>isPlus()?$('mMember').click():openPaywall('you'));
 $('mGames').addEventListener('click',()=>setTab('tGames'));
-$('mCode').addEventListener('click',()=>{openPaywall('you');setTimeout(()=>$('restore').click(),350)});
+
 $('mMember').addEventListener('click',()=>{const m=$('managePlus');if(m)m.click();else openPaywall('you')});
 function renderMe(){const a=me(),p=a.plus;applyTheme();$('meBT').textContent=isPlus()?'Rechess Plus':'Try Rechess Plus';$('meBS').textContent=isPlus()?'Thanks for supporting Rechess':'Hard and Master bots, plus hints';$('mMemberS').textContent=isPlus()?'Plus · yours for good':'Free plan';paintAvatar($('aAv'),a);{const L=games(),B=L.filter(g=>g.mode==='bot'),S=a.stats;$('aStats').innerHTML=[[rating(),'Rating','trophy'],[S?S.w|0:B.filter(g=>g.r==='w').length,'Wins','crown'],[S?S.l|0:B.filter(g=>g.r==='l').length,'Losses','chess_pawn']].map(([v,l,im])=>`<div><img src="img/${im}.png" alt=""><b>${v}</b><span>${l}</span></div>`).join('')}$('aName').textContent=a.name;$('aMeta').textContent='@'+a.handle;
  $('aPlus').innerHTML=isPlus()?`<div class="pluscard on"><span class="pci">${ic('spark')}</span><div><b>Rechess Plus</b><small>${p.trialEnds&&p.trialEnds>Date.now()?`Free trial until ${new Date(p.trialEnds).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`:p.plan==='code'?'Unlocked with a code':PLANS[p.plan]?`${PLANS[p.plan].label} plan`:'Active'}</small></div><button class="pcgo" id="managePlus" type="button">Manage</button></div>`
@@ -1961,11 +1958,11 @@ $('rLook').addEventListener('click',()=>closeSheet('rsheet'));
 function plusKey(){const a=me();if(!a.plusKey){const r=new Uint8Array(24);crypto.getRandomValues(r);a.plusKey=hex(r);persist()}return a.plusKey}
 function applyServerPlus(d){const a=me();if(!a)return;
  if(d&&d.active){a.plus={active:true,plan:d.plan||'life',since:d.since||Date.now(),order:d.order||null,via:'shop'}}
- else if(a.plus&&a.plus.via!=='code'){delete a.plus;if(cfg&&cfg.lvl>1){cfg.lvl=1;store.set('cfg',cfg)}}
+ else if(a.plus){delete a.plus;if(cfg&&cfg.lvl>1){cfg.lvl=1;store.set('cfg',cfg)}}
  persist();paintHome();if(tab==='tMe')renderMe();if(G)paint()}
 async function syncPlus(){const a=me();if(!a)return;
  // Unlocks from the old preview paywall were never paid for, so they don't count.
- if(a.plus&&(a.plus.via==='preview'||a.plus.via==='trial')){delete a.plus;persist()}
+ if(a.plus&&a.plus.via!=='shop'){delete a.plus;persist()}
  const r=await api('/api/plus/status');if(r.status===200)applyServerPlus(r)}
 async function finishCheckout(){return false}
 
@@ -1973,14 +1970,12 @@ async function finishCheckout(){return false}
 let plan='life';
 function openPaywall(src){$('toast').classList.remove('on');plan='life';paintPay();
  $('payWhy').textContent=src==='level'?'Hard and Master bots come with Rechess Plus.':src==='hint'?'Get the best move when you’re stuck.':'Go further with harder bots and hints.';
- $('redeem').hidden=true;$('rcode').value='';$('rErr').textContent='';closeSheet('rsheet');openSheet('pay')}
+ closeSheet('rsheet');openSheet('pay')}
 function paintPay(){document.querySelectorAll('.plan').forEach(b=>b.classList.toggle('on',b.dataset.p===plan));const p=PLANS[plan];
  setLabel($('payGo'),payWaiting?'Waiting for your payment…':`Unlock for ${p.price}`);
  $('payFine').textContent=payWaiting?'Finish checkout in the new tab. Plus turns on here by itself.':'One payment. Plus is yours to keep.'}
 $('plans').addEventListener('click',e=>{const b=e.target.closest('.plan');if(!b)return;plan=b.dataset.p;buzz(6);paintPay()});
 $('payX').addEventListener('click',()=>closeSheet('pay'));
-function activate(how){const p=PLANS[plan],a=me();a.plus={active:true,plan:how==='code'?'code':plan,since:Date.now(),trialEnds:how==='trial'&&p.trial?Date.now()+p.trial*864e5:null,via:how};persist();
- closeSheet('pay');setTimeout(()=>{celebrate('Welcome to Rechess Plus','Hard bots and hints are unlocked.');chime();paintHome();if(tab==='tMe')renderMe();if(G)paint()},250)}
 $('payGo').addEventListener('click',async()=>{const b=$('payGo');if(b.classList.contains('busy'))return;
  if(payWaiting){checkPaid(true);return}
  b.classList.add('busy');const tabW=window.open('about:blank','_blank');
@@ -1995,11 +1990,6 @@ async function checkPaid(manual){const was=isPlus();await syncPlus();
  if(isPlus()&&!was){clearInterval(payTimer);payWaiting=false;closeSheet('pay');setTimeout(()=>{paintPay();celebrate('Welcome to Rechess Plus','Hard bots and hints are unlocked.');chime()},250)}
  else if(manual)toast('No payment yet. It can take a minute after checkout.')}
 addEventListener('focus',()=>{if(payWaiting)checkPaid(false)});
-$('restore').addEventListener('click',()=>{$('redeem').hidden=!$('redeem').hidden;if(!$('redeem').hidden)setTimeout(()=>$('rcode').focus({preventScroll:true}),100)});
-function codeOk(c){const m=c.toUpperCase().replace(/\s/g,'').match(/^KITE-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{2})$/);if(!m)return false;
- let h=7;for(const ch of m[1]+m[2])h=(h*31+ch.charCodeAt(0))%1296;return h.toString(36).toUpperCase().padStart(2,'0')===m[3]}
-$('rGo').addEventListener('click',()=>{if(codeOk($('rcode').value)){activate('code')}else{thud();$('rErr').textContent='That code isn’t valid. Check it and try again.'}});
-$('rcode').addEventListener('keydown',e=>{if(e.key==='Enter')$('rGo').click()});
 function celebrate(t,sub){$('celeT').textContent=t;$('celeS').textContent=sub;const c=$('cele');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');setTimeout(()=>c.classList.remove('on'),2600)}
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.modal.on')){closeSheets();return}
