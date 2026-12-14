@@ -4,28 +4,15 @@ everything else is built and tested
 these are the parts only you can do
 about 15 minutes in total
 
-## 1 let claude push to your playrechess repo
+## 1 and 2 are done
 
-1 open https://github.com/apps/claude/installations/select_target
-2 pick your account wb476733-debug
-3 under repository access choose only select repositories
-4 add playrechess
-5 tap install or save
-6 tell claude it's done and the code gets pushed
+the code is on your playrechess repo
+netlify builds it into https://playrechess.netlify.app
+it updates by itself whenever the repo changes
 
-## 2 connect the repo to your netlify site
-
-do this after claude says the code is pushed
-
-1 open https://app.netlify.com/projects/playrechess
-2 go to project configuration then build and deploy
-3 under continuous deployment tap link repository
-4 pick github and allow netlify if it asks
-5 pick wb476733-debug/playrechess
-6 leave the build command empty
-7 publish directory is public
-8 functions directory is netlify/functions
-9 tap deploy
+the empty project claude made first is now called playrechess-empty
+you can delete it any time in its project configuration under general
+or just leave it
 
 ## 3 make the shopify app that reads your orders
 

@@ -9,7 +9,7 @@ How it works
 
 Deploy (Netlify)
 - Publish folder: public. Functions folder: netlify/functions (already set in netlify.toml).
-- Netlify site prepared for this: playrechess (https://playrechess.netlify.app).
+- Live on Netlify project playrechess (https://playrechess.netlify.app), linked to the GitHub repo wb476733-debug/playrechess, branch main.
 
 Environment variables (add in Netlify, scope Functions)
 - SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET: from an app made in Shopify's Dev Dashboard with the read_orders scope, protected customer data (level 1 and the email field) turned on, and installed on the store. The site trades them for a 24-hour token by itself. Mark the secret as a secret value.
