@@ -576,7 +576,7 @@ button{font:inherit;color:inherit}
 .tpanel.on{display:flex;animation:tin .35s var(--ease)}
 @keyframes tin{from{opacity:0;transform:translate3d(0,8px,0)}}
 #tPlay .hfoot{padding-bottom:12px}
-.nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);margin:0 -22px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #eef0f2;background:#fff}
+.nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);margin:0 -22px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #eef0f2;background:#fff}
 .nav button{height:54px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#a3a7ae;font:800 12px var(--f);transition:color .2s}
 .nav button .gi{width:25px;height:25px;transition:transform .4s var(--spring)}
 .nav button>span{width:25px;height:25px}
@@ -933,6 +933,13 @@ html:not(.desk) #main .nav button>span{width:27px;height:27px}
 .desk #main .nav>button>span{width:24px;height:24px}
 
 /* calmer home */
+#rCard{cursor:pointer}
+.lbrow .rk{font:800 16px var(--f);color:var(--tx)}
+#main .lbrow .rk.r1{background:#f5c542;color:#3a2a00}#main .lbrow .rk.r2{background:#d3d9e0;color:#2b3036}#main .lbrow .rk.r3{background:#e3a56f;color:#3a1f08}
+#main .lbrow.mine{box-shadow:0 0 0 2px var(--blue)}
+#main .lbrow .res{font:800 15px var(--f);color:var(--tx)}
+.lbnote{color:var(--mt);font:700 14px var(--f);text-align:center;padding:28px 8px}
+#lbMe{margin:2px 0 14px}
 .rcard{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:var(--pn);margin:14px 0 4px}
 .rcard img{width:40px;height:40px}
 .rcard span:nth-child(2){flex:1}.rcard small{display:block;color:var(--mt);font:700 13px var(--f)}.rcard b{display:block;font:800 26px/1.1 var(--f)}
@@ -1074,6 +1081,7 @@ html:not(.desk) #main .nav button>span{width:27px;height:27px}
     <div class="nbrand"><span class="bmark" data-ic="knight"></span>Rechess</div>
     <button class="on" data-t="tPlay" type="button"><span data-ic="home"></span><b>Home</b></button>
     <button data-t="tGames" type="button"><span data-ic="list"></span><b>Games</b></button>
+    <button data-t="tRanks" type="button"><span data-ic="trophy"></span><b>Ranks</b></button>
     <button data-t="tMe" type="button"><span data-ic="menu"></span><b>More</b></button>
     <div class="nfoot"><button class="nplus" id="navPlus" type="button"><span data-ic="spark"></span><span><b>Get Plus</b><small>Hard bots and hints</small></span></button>
       <button class="nme" id="navMe" type="button"><span class="av" id="nAv"></span><span><b id="nName"></b><small id="nRate"></small></span></button></div>
@@ -1105,6 +1113,11 @@ html:not(.desk) #main .nav button>span{width:27px;height:27px}
       <div class="hero sm"><h1>Games</h1><p id="gSub">Your finished games show up here.</p></div>
       <div class="stats" id="gStats"></div>
       <div class="gtable" id="gList"></div>
+    </div></div>
+    <div class="tpanel" id="tRanks"><div class="hscroll wide">
+      <div class="hero sm"><h1>Leaderboard</h1><p id="lbSub">Everyone on Rechess, ranked by rating.</p></div>
+      <div class="rcard" id="lbMe"></div>
+      <div class="gtable" id="lbList"></div>
     </div></div>
     <div class="tpanel" id="tMe"><div class="hscroll wide">
       <button class="pbanner" id="meBanner" type="button"><span class="pbg" data-ic="spark"></span><span><b id="meBT">Try Rechess Plus</b><small id="meBS">Hard and Master bots, plus hints</small></span></button>
@@ -1372,6 +1385,23 @@ async function hash(pw,salt){const data=new TextEncoder().encode(salt+':'+pw);
  let h=2166136261;for(const c of data){h^=c;h=Math.imul(h,16777619)}return 'f'+(h>>>0).toString(16)}
 const newSalt=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return hex(a)};
 const initial=t=>(t||'?').trim().slice(0,1).toUpperCase();
+/* ================= server: accounts live on Rechess's server, this browser keeps a copy ================= */
+async function api(p,o={}){const h={'content-type':'application/json'},t=o.token!==undefined?o.token:(mem.session&&mem.accounts[mem.session]&&mem.accounts[mem.session].token);if(t)h.authorization='Bearer '+t;
+ try{const r=await fetch(p,{method:o.method||(o.body?'POST':'GET'),headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'});let d={};try{d=await r.json()}catch(e){}return Object.assign(d,{status:r.status})}catch(e){return {status:0,error:'offline'}}}
+const OFFLINE='Can’t reach Rechess right now. Check your connection and try again.';
+function adopt(u,token){const old=mem.accounts[u.email]||{};const a={...old,name:u.name,handle:u.handle,bio:u.bio||'',m:u.m,d:u.d,y:u.y,created:u.created,rating:u.rating,stats:u.stats,token:token||old.token,server:true};
+ delete a.salt;delete a.hash;mem.accounts[u.email]=a;persist();try{localStorage.setItem('rechess.'+u.email+'.games',JSON.stringify(u.games||[]))}catch(e){}return a}
+// Accounts made before today lived only in this browser. The first sign-in moves them to the server, games and all.
+async function moveOnline(e,pw){const a=mem.accounts[e];let games=[];try{games=JSON.parse(localStorage.getItem('rechess.'+e+'.games')||'[]')}catch(x){}
+ const base={email:e,password:pw,name:a.name||'Player',m:a.m??0,d:a.d??1,y:a.y??2000,created:a.created,import:{rating:a.rating,games}};
+ const tries=[a.handle,...suggestHandles(a.name).filter(h=>h!==a.handle)].filter(Boolean).slice(0,4);
+ for(const h of tries){const r=await api('/api/auth/signup',{body:{...base,handle:h},token:null});
+  if(r.status===200){adopt(r.user,r.token);return {ok:true}}
+  if(r.error==='handle_taken'||r.error==='bad_handle'){HC[h]=false;continue}
+  if(r.error==='email_taken')return {ok:false,msg:'This email already has an online account. Use that account’s password.'};
+  if(r.error==='weak_password')return {ok:false,msg:'Rechess now needs a password with 8+ characters, a number, and upper and lower case. Tap Forgot? to start fresh.'};
+  return {ok:false,msg:r.status===0?OFFLINE:'Couldn’t save your account online. Try again.'}}
+ return {ok:false,msg:'Couldn’t save your account online. Try again.'}}
 
 /* ================= navigation ================= */
 const STEPS=['sEmail','sPw','sName','sUser','sBday','sDone'].map($);
@@ -1443,7 +1473,7 @@ function renderAccts(){
   const av=document.createElement('span');av.className='av';av.textContent=a.photo?'':initial(a.name);if(a.photo){av.style.backgroundImage=`url("${a.photo}")`;av.style.backgroundSize='cover'}
   const t=document.createElement('span');t.style.minWidth='0';const n=document.createElement('b');n.textContent=a.name;const s=document.createElement('small');s.textContent=e;t.append(n,s);
   const c=document.createElement('span');c.className='chev';c.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';
-  b.append(av,t,c);b.addEventListener('click',()=>{$('email').value=e;isNew=false;go(1)});box.appendChild(b)}
+  b.append(av,t,c);b.addEventListener('click',()=>{$('email').value=e;$('next').click()});box.appendChild(b)}
 }
 function badAction(msg,label,fn){bad($('eBox'),'eErr',msg);const b=document.createElement('button');b.type='button';b.className='fix';b.textContent=label;b.onclick=fn;$('eErr').append(b)}
 
@@ -1465,6 +1495,7 @@ $('fPw').addEventListener('submit',e=>{e.preventDefault();$('next').click()});
 $('eye').addEventListener('click',()=>{const s=pw.type==='password';pw.type=s?'text':'password';$('eye').style.color=s?'var(--blue)':'';$('eye').setAttribute('aria-label',s?'Hide password':'Show password');pw.focus()});
 $('change').addEventListener('click',()=>go(0));
 $('forgot').addEventListener('click',async()=>{
+ const la=mem.accounts[email()];if(onServer||!(la&&la.hash)){toast('Password reset by email is coming soon');return}
  if(await ask('Reset your password?','Rechess keeps accounts on this device, so resetting removes this account here. You can make it again right away.','Reset password','key')){
   delete mem.accounts[email()];persist();isNew=true;mode='signup';preparePw();setLabel($('next'),'Create account');segs();refresh()}
 });
@@ -1487,14 +1518,16 @@ nameIn.addEventListener('keydown',e=>{if(e.key==='Enter')$('next').click()});
 
 /* ================= username ================= */
 const HANDLE_RE=/^[a-z0-9._]{3,20}$/;
-function takenHandles(skip){const t=new Set(SAMPLE.map(u=>u.h));for(const [e,a] of Object.entries(mem.accounts))if(a.handle&&e!==skip)t.add(a.handle);return t}
+const HC={},HCq={};// username -> free on the server?
+function lookHandle(v){if(HCq[v])return;HCq[v]=1;api('/api/handle?h='+encodeURIComponent(v),{token:null}).then(r=>{HC[v]=r.status===200?!!r.ok:true;delete HCq[v];if($('uname').value===v){paintHandle();refresh()}})}
+function takenHandles(skip){const t=new Set(SAMPLE.map(u=>u.h));for(const [e,a] of Object.entries(mem.accounts))if(a.handle&&e!==skip)t.add(a.handle);for(const [h,ok] of Object.entries(HC))if(ok===false)t.add(h);return t}
 function suggestHandles(name){const base=(name||'player').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'').slice(0,14)||'player';const t=takenHandles(),out=[];
  const parts=(name||'').toLowerCase().split(' ').map(x=>x.replace(/[^a-z0-9]/g,'')).filter(Boolean);
  for(const c of [base,parts.join('.'),parts.join('_'),base+'.chess',base+(new Date().getFullYear()%100),base+Math.floor(10+Math.random()*89)])if(c&&c.length>=3&&!t.has(c)&&!out.includes(c))out.push(c.slice(0,20));
  return out.length?out:[base+Date.now()%1000]}
 function handleState(v=$('uname').value.toLowerCase(),skip){if(!v)return{ok:false,msg:'Pick a username'};if(v.length<3)return{ok:false,msg:'At least 3 characters'};
- if(!HANDLE_RE.test(v))return{ok:false,msg:'Only letters, numbers, . and _'};if(takenHandles(skip).has(v))return{ok:false,msg:`@${v} is taken`,taken:true};return{ok:true,msg:`@${v} is available`}}
-function paintHandle(){const h=handleState(),st=$('uStat');st.textContent=(h.ok?'✓ ':'')+h.msg;st.className='ustat '+(h.ok?'ok':$('uname').value?'no':'');
+ if(!HANDLE_RE.test(v))return{ok:false,msg:'Only letters, numbers, . and _'};if(takenHandles(skip).has(v))return{ok:false,msg:`@${v} is taken`,taken:true};if(HC[v]===undefined){lookHandle(v);return{ok:false,msg:'Checking…',wait:true}}return{ok:true,msg:`@${v} is available`}}
+function paintHandle(){const h=handleState(),st=$('uStat');st.textContent=(h.ok?'✓ ':'')+h.msg;st.className='ustat '+(h.ok?'ok':h.wait?'':$('uname').value?'no':'');
  $('uSugg').innerHTML='';if(h.taken)for(const c of suggestHandles(clean(nameIn.value)).slice(0,3)){const b=document.createElement('button');b.type='button';b.textContent='@'+c;b.onclick=()=>{$('uname').value=c;pop();checkHandle()};$('uSugg').append(b)}}
 let hT2;function checkHandle(){clearTimeout(hT2);hT2=setTimeout(()=>{paintHandle();refresh()},180)}
 $('uname').addEventListener('input',()=>{const v=$('uname').value.toLowerCase().replace(/[^a-z0-9._]/g,'');if(v!==$('uname').value)$('uname').value=v;$('uBox').classList.remove('bad');checkHandle()});
@@ -1540,7 +1573,7 @@ function ask(title,body,yes,icon){return new Promise(r=>{
 })}
 
 /* ================= the one button ================= */
-let pendingHash=null,pendingSalt=null;
+let pendingPw=null,onServer=false;
 async function success(){const b=$('next');b.classList.remove('busy');b.classList.add('ok');chime();await wait(380);b.classList.remove('ok')}
 function busy(on){$('next').classList.toggle('busy',on)}
 function login(e){mem.accounts[e].last=Date.now();mem.session=e;mem.stay=$('stay').checked;persist();try{sessionStorage.setItem('kite.live','1')}catch(x){}}
@@ -1548,7 +1581,9 @@ $('next').addEventListener('click',async()=>{
  const b=$('next');if(b.classList.contains('busy')||b.classList.contains('ok'))return;
  if(step===0){
   if(!emailOk($('email').value))return bad($('eBox'),'eErr','Enter a valid email address.');
-  const exists=!!mem.accounts[email()];
+  busy(true);const ck=await api('/api/auth/check',{body:{email:email()},token:null});busy(false);
+  if(ck.status!==200)return bad($('eBox'),'eErr',ck.status===0?OFFLINE:'Something went wrong. Try again.');
+  const la=mem.accounts[email()];onServer=!!ck.exists;const exists=onServer||!!(la&&la.hash);
   if(mode==='signup'&&exists)return badAction('There’s already an account with this email.','Sign in',()=>{setMode('signin');isNew=false;go(1)});
   if(mode==='signin'&&!exists)return badAction('No account uses this email.','Sign up',()=>{setMode('signup');isNew=true;go(1)});
   isNew=!exists;fails=0;go(1);return}
@@ -1557,15 +1592,30 @@ $('next').addEventListener('click',async()=>{
   if(isNew){const miss=[...$('rules').querySelectorAll('span:not(.ok)')].map(s=>s.textContent.toLowerCase());if(miss.length)return bad($('pBox'),'pErr','Still needs: '+miss.join(', ')+'.')}
   if(Date.now()<lockUntil)return bad($('pBox'),'pErr',`Too many tries. Wait ${Math.ceil((lockUntil-Date.now())/1000)}s.`);
   busy(true);
-  if(isNew){pendingSalt=newSalt();pendingHash=await hash(pw.value,pendingSalt);await success();nameIn.value='';paintName();$('hello').className='hello';go(2);return}
-  const a=mem.accounts[email()],h=await hash(pw.value,a.salt);
-  if(h!==a.hash){busy(false);fails++;if(fails>=5){lockUntil=Date.now()+30000;fails=0;return bad($('pBox'),'pErr','Too many tries. Wait 30s.')}
-   return bad($('pBox'),'pErr',`That password isn’t right.${fails>=3?` ${5-fails} tr${5-fails===1?'y':'ies'} left.`:''}`)}
-  login(email());await success();enterApp();return}
+  if(isNew){pendingPw=pw.value;await success();nameIn.value='';paintName();$('hello').className='hello';go(2);return}
+  if(!onServer){const a=mem.accounts[email()],h=await hash(pw.value,a.salt);
+   if(h!==a.hash){busy(false);fails++;if(fails>=5){lockUntil=Date.now()+30000;fails=0;return bad($('pBox'),'pErr','Too many tries. Wait 30s.')}
+    return bad($('pBox'),'pErr',`That password isn’t right.${fails>=3?` ${5-fails} tr${5-fails===1?'y':'ies'} left.`:''}`)}
+   const mv=await moveOnline(email(),pw.value);if(!mv.ok){busy(false);return bad($('pBox'),'pErr',mv.msg)}
+   login(email());await success();enterApp();setTimeout(()=>toast('Your account is saved online now'),600);return}
+  const r=await api('/api/auth/signin',{body:{email:email(),password:pw.value},token:null});
+  if(r.status!==200){busy(false);
+   if(r.error==='wrong_password')return bad($('pBox'),'pErr',`That password isn’t right.${r.left<=2?` ${r.left} tr${r.left===1?'y':'ies'} left.`:''}`);
+   if(r.error==='locked')return bad($('pBox'),'pErr',`Too many tries. Wait ${r.wait||30}s.`);
+   if(r.error==='no_account')return bad($('pBox'),'pErr','No account uses this email.');
+   return bad($('pBox'),'pErr',r.status===0?OFFLINE:'Something went wrong. Try again.')}
+  adopt(r.user,r.token);login(email());await success();enterApp();return}
  if(step===2){if(!clean(nameIn.value))return bad($('nameBox'),'nErr','Type your name to continue.');go(3);return}
  if(step===3){const h=handleState();if(!h.ok){bad($('uBox'),null,'');paintHandle();return}go(4);return}
  if(step===4){if(!valid()){thud();return}
-  mem.accounts[email()]={salt:pendingSalt,hash:pendingHash,name:clean(nameIn.value),handle:$('uname').value.toLowerCase(),bio:'',m:B.m,d:B.d,y:B.y,created:Date.now()};login(email());pendingHash=null;go(5);return}
+  const h=$('uname').value.toLowerCase();busy(true);
+  const r=await api('/api/auth/signup',{body:{email:email(),password:pendingPw,name:clean(nameIn.value),handle:h,m:B.m,d:B.d,y:B.y},token:null});busy(false);
+  if(r.status!==200){thud();
+   if(r.error==='handle_taken'){HC[h]=false;go(3);return}
+   if(r.error==='email_taken'){setMode('signin');go(0);return badAction('There’s already an account with this email.','Sign in',()=>{isNew=false;onServer=true;go(1)})}
+   if(r.error==='weak_password'){isNew=true;go(1);return}
+   return toast(r.status===0?'You’re offline. Try again when you’re back.':'Couldn’t create your account. Try again.')}
+  adopt(r.user,r.token);login(email());pendingPw=null;go(5);return}
  if(step===5){enterApp();return}
 });
 
@@ -1595,6 +1645,7 @@ const GLYPH={
  queen:'<circle cx="4.4" cy="7.2" r="1.7"/><circle cx="8.8" cy="4.6" r="1.7"/><circle cx="15.2" cy="4.6" r="1.7"/><circle cx="19.6" cy="7.2" r="1.7"/><path d="M5 9l3.2 3.6 1.1-5.8L12 12l2.7-5.2 1.1 5.8L19 9l-1.7 8.2H6.7z"/><rect x="6" y="17.8" width="12" height="2.8" rx="1.4"/>',
  spark:'<path d="M12 2.5l2.1 7.4 7.4 2.1-7.4 2.1-2.1 7.4-2.1-7.4L2.5 12l7.4-2.1z"/>',
  home:'<path d="M12 3.2l9 7.6V21h-6.2v-6h-5.6v6H3V10.8z"/>',
+ trophy:'<path d="M6.5 3h11v5.5a5.5 5.5 0 0 1-11 0z"/><path d="M5 4.5h1.5v2H5.6v.8a2.3 2.3 0 0 0 1.5 2.1l-.5 1.9A4.3 4.3 0 0 1 3.6 7.3V5.9A1.4 1.4 0 0 1 5 4.5zm14 0h-1.5v2h.9v.8a2.3 2.3 0 0 1-1.5 2.1l.5 1.9a4.3 4.3 0 0 0 3-4V5.9A1.4 1.4 0 0 0 19 4.5z"/><rect x="10.8" y="13" width="2.4" height="4.2"/><rect x="7" y="17.4" width="10" height="3.2" rx="1.6"/>',
  menu:'<rect x="3" y="5" width="18" height="3" rx="1.5"/><rect x="3" y="10.5" width="18" height="3" rx="1.5"/><rect x="3" y="16" width="18" height="3" rx="1.5"/>'};
 const LINE={
  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
@@ -1623,7 +1674,7 @@ function enterApp(instant){const a=me();if(!a.handle)a.handle=suggestHandles(a.n
  $('welcome').classList.add('off-l');$('welcome').setAttribute('aria-hidden','true');
  $('flow').classList.remove('off-r');$('flow').classList.add('off-l');$('flow').setAttribute('aria-hidden','true');
  m.classList.remove('off-r');m.setAttribute('aria-hidden','false');if(instant)requestAnimationFrame(()=>m.style.transition='');
- cfg=Object.assign({mode:'bot',lvl:1,side:'w',tc:0},store.get('cfg',{}));if(cfg.lvl>1&&!isPlus())cfg.lvl=1;applyTheme();scr('home');setTab('tPlay');finishCheckout().then(h=>{if(!h)syncPlus()})}
+ cfg=Object.assign({mode:'bot',lvl:1,side:'w',tc:0},store.get('cfg',{}));if(cfg.lvl>1&&!isPlus())cfg.lvl=1;applyTheme();scr('home');setTab('tPlay');finishCheckout().then(h=>{if(!h)syncPlus()});refreshMe()}
 
 /* ---- pieces + engine ---- */
 const SRC={};for(const k of ['wK','wQ','wR','wB','wN','wP','bK','bQ','bR','bB','bN','bP'])SRC[k]=`img/p/${k}.svg`;
@@ -1665,7 +1716,8 @@ function gameRow(g){const bot=g.mode==='bot';const title=bot?`Vs ${LV[g.lvl].n} 
  return `<div class="grow"><span class="gk"><img src="${k}" alt=""></span><div><b>${esc(title)}</b><small>${tcName(g.tc)} · ${ago(g.t)}</small></div>${bot&&g.d!=null?`<span class="dl ${g.d>0?'up':g.d<0?'dn':''}">${g.d>0?'+':''}${g.d}</span>`:''}<span class="res ${res[0]}">${res[1]}</span></div>`}
 function paintHome(){if(!me())return;const a=me();paintTop();
  {const L=games(),B=L.filter(g=>g.mode==='bot'),w=B.filter(g=>g.r==='w').length;
-  $('rCard').innerHTML=`<img src="img/trophy.png" alt=""><span><small>Your rating</small><b>${rating()}</b></span><span class="rsub">${w} win${w===1?'':'s'}<br>${L.length} game${L.length===1?'':'s'}</span>`;
+  const S=a.stats,wn=S?S.w|0:w,n=S?S.n|0:L.length,rk=LB&&LB.me;
+  $('rCard').innerHTML=`<img src="img/trophy.png" alt=""><span><small>Your rating${rk?` · #${rk.rank} of ${LB.total}`:''}</small><b>${rating()}</b></span><span class="rsub">${wn} win${wn===1?'':'s'}<br>${n} game${n===1?'':'s'}</span>`;
   $('recent').innerHTML=L.length?L.slice(0,3).map(gameRow).join(''):'<div class="gempty sm">No games yet. Tap Play to start one.</div>';$('seeAll').hidden=!L.length}
  paintAvatar($('hAv'),a);$('hRt').textContent=rating();
  $('plusPill').innerHTML=ic('spark');$('plusPill').classList.toggle('on',isPlus());
@@ -1680,6 +1732,7 @@ function playBot(){if(LV[cfg.lvl].plus&&!isPlus()){openPaywall('level');return}s
 $('play').addEventListener('click',()=>{paintTop();paintHome();openSheet('setup')});
 $('setGo').addEventListener('click',()=>{if(LV[cfg.lvl].plus&&!isPlus()){closeSheet('setup');setTimeout(()=>openPaywall('level'),200);return}closeSheet('setup');setTimeout(playBot,180)});
 $('seeAll').addEventListener('click',()=>setTab('tGames'));
+$('rCard').addEventListener('click',()=>{buzz(6);setTab('tRanks')});
 $('passPlay').addEventListener('click',()=>startGame({mode:'pass',lvl:0,tc:TC[cfg.tc].s,me:'w'}));
 $('cont').addEventListener('click',()=>{const sv=store.get('game',null);if(!sv){if(LV[cfg.lvl].plus&&!isPlus()){openPaywall('level');return}playBot();return}if(sv.mode==='bot'&&LV[sv.lvl].plus&&!isPlus()){openPaywall('level');return}startGame(sv,sv.moves)});
 $('plusPill').addEventListener('click',()=>isPlus()?setTab('tMe'):openPaywall('pill'));
@@ -1695,16 +1748,39 @@ $('tcs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('navPlus').addEventListener('click',()=>openPaywall('pill'));
 $('navMe').addEventListener('click',()=>setTab('tMe'));
 function setTab(t){tab=t;if(!$('game').classList.contains('off')){botTok++;if(G)G.thinking=false;closeSheet('rsheet');scr('home')}document.querySelectorAll('.tpanel').forEach(p=>p.classList.toggle('on',p.id===t));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- if(t==='tGames')renderGames();else if(t==='tMe')renderMe();else paintHome()}
+ if(t==='tGames')renderGames();else if(t==='tMe')renderMe();else if(t==='tRanks')renderRanks();else paintHome()}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||(b.dataset.t===tab&&$('game').classList.contains('off')))return;buzz(6);click();setTab(b.dataset.t)});
 
 /* ---------- games + profile tabs ---------- */
 const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?`${Math.floor(s/60)}m ago`:s<86400?`${Math.floor(s/3600)}h ago`:s<604800?`${Math.floor(s/86400)}d ago`:new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
 const games=()=>store.get('games',[]);
+const rateLine=(rt,d)=>`Rating <b>${rt}</b> <span class="dl ${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d}</span>`;
+async function postGame(g){const e=mem.session,r=await api('/api/games',{body:g});if(mem.session!==e)return;
+ if(r.status===0){const q=store.get('pending',[]);q.push(g);store.set('pending',q.slice(-20));return}
+ if(r.error==='too_fast')toast('That game ended too fast to be rated');
+ if(r.status===200&&r.d!=null&&g.mode==='bot'&&$('rsheet').classList.contains('on'))$('rRate').innerHTML=rateLine(r.rating,r.d);
+ refreshMe()}
+async function flushPending(){const q=store.get('pending',[]);if(!q.length)return;store.set('pending',[]);
+ for(const g of q){const r=await api('/api/games',{body:g});if(r.status===0){const k=store.get('pending',[]);k.push(g);store.set('pending',k)}}}
+async function refreshMe(){const e=mem.session;if(!e)return;await flushPending();const r=await api('/api/me');if(mem.session!==e)return;
+ if(r.status===401){mem.accounts[e].token=null;mem.session=null;persist();showWelcome();toast('Please sign in again');return}
+ if(r.status!==200)return;adopt(r.user);paintHome();if(tab==='tMe')renderMe();else if(tab==='tGames')renderGames();loadRank()}
+/* ---- shared leaderboard ---- */
+let LB=null;
+async function loadRank(){const r=await api('/api/leaderboard');if(r.status===200){LB=r;if(tab==='tRanks')paintRanks();paintHome()}
+ else if(tab==='tRanks'&&!LB)$('lbList').innerHTML=`<p class="lbnote">${r.status===0?'You’re offline. The leaderboard shows up when you’re back.':'The leaderboard couldn’t load. Try again soon.'}</p>`}
+function renderRanks(){paintRanks();loadRank()}
+function paintRanks(){const a=me();if(!a)return;
+ if(!LB){$('lbMe').innerHTML='';$('lbMe').hidden=true;$('lbList').innerHTML='<p class="lbnote">Loading…</p>';return}
+ const m=LB.me;$('lbMe').hidden=false;$('lbSub').textContent=`${LB.total} player${LB.total===1?'':'s'} ranked by rating. Beat bots to climb.`;
+ $('lbMe').innerHTML=`<img src="img/trophy.png" alt=""><span><small>${m?'Your rank':'Not ranked yet'}</small><b>${m?'#'+m.rank:'–'}</b></span><span class="rsub">${m?`${m.rating} rating<br>top ${Math.max(1,Math.ceil(m.rank/LB.total*100))}%`:'Finish a bot game<br>to get on the board'}</span>`;
+ $('lbList').innerHTML=LB.players.length?LB.players.map(p=>`<div class="grow lbrow${p.handle===a.handle?' mine':''}"><span class="gk rk r${p.rank}">${p.rank}</span><div><b>${esc(p.name)}</b><small>@${esc(p.handle)} · ${p.w}W ${p.l}L ${p.d}D</small></div><span class="res">${p.rating}</span></div>`).join('')
+  :'<p class="lbnote">No one is ranked yet. Win a bot game to be first.</p>'}
 function record(st){if(!G||G.recorded)return 0;G.recorded=true;const w=st.winner;
  const r=G.mode==='bot'?(!w?'d':w===G.me?'w':'l'):(!w?'d':w);let d=0;
  if(G.mode==='bot'){const a=me(),R0=rating(),sc=r==='w'?1:r==='d'?.5:0,ex=1/(1+Math.pow(10,(LV[G.lvl].r-R0)/400));d=Math.round(32*(sc-ex));a.rating=Math.max(100,R0+d);persist()}
- const L=games();L.unshift({mode:G.mode,lvl:G.lvl,me:G.me,r,why:st.why,n:G.hist.length,t:Date.now(),tc:G.tc||0,d});store.set('games',L.slice(0,60));return d}
+ const L=games();L.unshift({mode:G.mode,lvl:G.lvl,me:G.me,r,why:st.why,n:G.hist.length,t:Date.now(),tc:G.tc||0,d});store.set('games',L.slice(0,60));
+ postGame({mode:G.mode,lvl:G.lvl,me:G.me,tc:G.tc||0,moves:G.hist.map(x=>[x.m.f,x.m.t,x.m.promo||'']),why:st.why,winner:w||null,started:G.started||0});return d}
 function renderGames(){const L=games(),B=L.filter(g=>g.mode==='bot'),wins=B.filter(g=>g.r==='w').length;
  $('gSub').textContent=L.length?`${L.length} game${L.length>1?'s':''} played`:'Your finished games show up here.';
  $('gStats').innerHTML=[[rating(),'Rating','trophy'],[L.length,'Played','crossed_swords'],[B.length?Math.round(wins/B.length*100)+'%':'–','Win rate','glowing_star']].map(([v,l,im])=>`<div><img src="img/${im}.png" alt=""><b>${v}</b><span>${l}</span></div>`).join('');
@@ -1718,15 +1794,17 @@ $('meBanner').addEventListener('click',()=>isPlus()?$('mMember').click():openPay
 $('mGames').addEventListener('click',()=>setTab('tGames'));
 $('mCode').addEventListener('click',()=>{openPaywall('you');setTimeout(()=>$('restore').click(),350)});
 $('mMember').addEventListener('click',()=>{const m=$('managePlus');if(m)m.click();else openPaywall('you')});
-function renderMe(){const a=me(),p=a.plus;applyTheme();$('meBT').textContent=isPlus()?'Rechess Plus':'Try Rechess Plus';$('meBS').textContent=isPlus()?'Thanks for supporting Rechess':'Hard and Master bots, plus hints';$('mMemberS').textContent=isPlus()?'Plus · yours for good':'Free plan';paintAvatar($('aAv'),a);{const L=games(),B=L.filter(g=>g.mode==='bot');$('aStats').innerHTML=[[rating(),'Rating','trophy'],[B.filter(g=>g.r==='w').length,'Wins','crown'],[B.filter(g=>g.r==='l').length,'Losses','chess_pawn']].map(([v,l,im])=>`<div><img src="img/${im}.png" alt=""><b>${v}</b><span>${l}</span></div>`).join('')}$('aName').textContent=a.name;$('aMeta').textContent='@'+a.handle;
+function renderMe(){const a=me(),p=a.plus;applyTheme();$('meBT').textContent=isPlus()?'Rechess Plus':'Try Rechess Plus';$('meBS').textContent=isPlus()?'Thanks for supporting Rechess':'Hard and Master bots, plus hints';$('mMemberS').textContent=isPlus()?'Plus · yours for good':'Free plan';paintAvatar($('aAv'),a);{const L=games(),B=L.filter(g=>g.mode==='bot'),S=a.stats;$('aStats').innerHTML=[[rating(),'Rating','trophy'],[S?S.w|0:B.filter(g=>g.r==='w').length,'Wins','crown'],[S?S.l|0:B.filter(g=>g.r==='l').length,'Losses','chess_pawn']].map(([v,l,im])=>`<div><img src="img/${im}.png" alt=""><b>${v}</b><span>${l}</span></div>`).join('')}$('aName').textContent=a.name;$('aMeta').textContent='@'+a.handle;
  $('aPlus').innerHTML=isPlus()?`<div class="pluscard on"><span class="pci">${ic('spark')}</span><div><b>Rechess Plus</b><small>${p.trialEnds&&p.trialEnds>Date.now()?`Free trial until ${new Date(p.trialEnds).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`:p.plan==='code'?'Unlocked with a code':PLANS[p.plan]?`${PLANS[p.plan].label} plan`:'Active'}</small></div><button class="pcgo" id="managePlus" type="button">Manage</button></div>`
   :`<button class="pluscard" id="getPlus" type="button"><span class="pci">${ic('spark')}</span><div><b>Get Rechess Plus</b><small>Hard and Master bots, plus hints</small></div><span class="pcgo">$9.99</span></button>`;
  const g=$('getPlus');if(g)g.onclick=()=>openPaywall('you');
  const m=$('managePlus');if(m)m.onclick=async()=>{if(p&&p.via==='shop'){toast(p.order?`Plus is yours for good · order ${p.order}`:'Plus is yours for good');return}if(await ask('Cancel Rechess Plus?','You’ll go back to the free plan. Hard and Master bots and hints lock again.','Cancel Plus','key')){delete me().plus;persist();if(cfg.lvl>1){cfg.lvl=1;store.set('cfg',cfg)}toast('You’re on the free plan');renderMe()}};
  $('aRows').innerHTML='';for(const [k,v] of [['Email',mem.session],['Birthday',a.m!=null?`${MONTHS[a.m]} ${a.d}, ${a.y}`:'–'],['Member since',new Date(a.created||Date.now()).toLocaleDateString(undefined,{month:'long',year:'numeric'})]]){
   const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('b');s.textContent=k;b.textContent=v;d.append(s,b);$('aRows').append(d)}}
-$('signout').addEventListener('click',()=>{mem.session=null;persist();try{sessionStorage.removeItem('kite.live')}catch(e){}showWelcome()});
-$('delAcct').addEventListener('click',async()=>{if(await ask('Delete your account?','Your Rechess account and saved game will be removed from this device. This can’t be undone.','Delete account','trash')){store.del('game');store.del('cfg');store.del('games');delete mem.accounts[mem.session];mem.session=null;persist();showWelcome()}});
+$('signout').addEventListener('click',()=>{const a=me();if(a&&a.token){api('/api/auth/signout',{method:'POST',token:a.token});a.token=null}LB=null;mem.session=null;persist();try{sessionStorage.removeItem('kite.live')}catch(e){}showWelcome()});
+$('delAcct').addEventListener('click',async()=>{if(await ask('Delete your account?','Your Rechess account, games and rating will be removed everywhere, and you’ll leave the leaderboard. This can’t be undone.','Delete account','trash')){
+  const r=await api('/api/me/delete',{method:'POST'});if(r.status!==200&&r.status!==401){toast(r.status===0?'You’re offline. Try again when you’re back.':'Couldn’t delete your account. Try again.');return}
+  LB=null;store.del('game');store.del('pending');store.del('cfg');store.del('games');delete mem.accounts[mem.session];mem.session=null;persist();showWelcome()}});
 
 /* ---------- game ---------- */
 let G=null,SQ=[],sel=-1,drag=null,botTok=0,hintMv=null,EL=[];
@@ -1736,7 +1814,7 @@ function replay(moves){const s=newGame();s.keys=[posKey(s)];for(const mv of move
 function scr(v){const h=$('home'),g=$('game');$('main').classList.toggle('ingame',v==='game');if(v==='game'){h.classList.add('away');g.classList.remove('off');g.setAttribute('aria-hidden','false')}else{h.classList.remove('away');g.classList.add('off');g.setAttribute('aria-hidden','true');paintHome()}}
 function startGame(o,moves){
  botTok++;closeSheet('rsheet');
- G={view:null,mode:o.mode,lvl:o.lvl|0,me:o.me||'w',flip:false,s:newGame(),hist:[],over:null,thinking:false,tc:o.tc|0,clk:o.clk?{...o.clk}:{w:(o.tc|0)*1000,b:(o.tc|0)*1000},last:performance.now()};G.s.keys=[posKey(G.s)];
+ G={view:null,mode:o.mode,lvl:o.lvl|0,me:o.me||'w',flip:false,s:newGame(),hist:[],over:null,thinking:false,tc:o.tc|0,clk:o.clk?{...o.clk}:{w:(o.tc|0)*1000,b:(o.tc|0)*1000},last:performance.now(),started:o.started||Date.now()};G.s.keys=[posKey(G.s)];
  for(const mv of moves||[]){const m=findMv(G.s,mv);if(!m)break;doMove(m,true)}
  sel=-1;hintMv=null;$('gTitle').textContent=G.mode==='bot'?`${LV[G.lvl].n} bot`:'Pass and play';$('gHeadT').textContent=G.mode==='bot'?`Vs ${LV[G.lvl].n} bot`:'Pass and play';$('gHeadS').textContent=`${tcName(G.tc)} · ${G.mode==='bot'?'Rated':'Casual'}`;
  scr('game');G.last=performance.now();renderAll();save();
@@ -1807,7 +1885,7 @@ function think(s0,lvl,cb){const tok=++botTok,s={b:[...s0.b],turn:s0.turn,cs:s0.c
 function maybeBot(){if(G.mode!=='bot'||G.over||G.s.turn===G.me)return;G.thinking=true;paint();const t0=performance.now();
  think(G.s,G.lvl,(mv,tok)=>{if(tok!==botTok||!G)return;setTimeout(()=>{if(tok!==botTok||!G)return;G.thinking=false;
   const m=mv&&findMv(G.s,[mv.f,mv.t,mv.promo]);if(m)doMove(m);else paint()},Math.max(0,420-(performance.now()-t0)))})}
-function save(){if(!G)return;if(G.over){store.del('game');return}store.set('game',{mode:G.mode,lvl:G.lvl,me:G.me,tc:G.tc,clk:G.clk,moves:G.hist.map(x=>[x.m.f,x.m.t,x.m.promo||''])})}
+function save(){if(!G)return;if(G.over){store.del('game');return}store.set('game',{mode:G.mode,lvl:G.lvl,me:G.me,tc:G.tc,clk:G.clk,started:G.started,moves:G.hist.map(x=>[x.m.f,x.m.t,x.m.promo||''])})}
 
 /* input: tap or drag */
 function sqAt(e){const r=$('board').getBoundingClientRect();let x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);
@@ -1852,7 +1930,7 @@ function finish(st,silent){G.over=st;save();const d=silent?null:record(st);
  else if(G.mode==='bot'){t=w===G.me?'You won!':'You lost';p=why[0].toUpperCase()+why.slice(1)}
  else{t=(w==='w'?'White':'Black')+' wins';p=why[0].toUpperCase()+why.slice(1)}
  $('rT').textContent=t;$('rP').textContent=`${score(w)} · ${p}`;
- $('rRate').innerHTML=G.mode==='bot'&&d!=null?`Rating <b>${rating()}</b> <span class="dl ${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d}</span>`:'';
+ $('rRate').innerHTML=G.mode==='bot'&&d!=null?rateLine(rating(),d):'';
  $('rIco').innerHTML=w?`<img src="${SRC[w+'K']}" alt="">`:`<img src="${SRC.wK}" alt=""><img src="${SRC.bK}" alt="">`;
  setLabel($('rAgain'),G.mode==='bot'?'Rematch':'Play again');paint();
  if(!silent){sEnd();if(G.mode==='bot'&&w===G.me)chime()}openSheet('rsheet')}
@@ -1888,7 +1966,7 @@ function applyServerPlus(d){const a=me();if(!a)return;
 async function syncPlus(){const a=me();if(!a)return;
  // Unlocks from the old preview paywall were never paid for, so they don't count.
  if(a.plus&&(a.plus.via==='preview'||a.plus.via==='trial')){delete a.plus;persist()}
- try{const r=await fetch('/api/plus/status?email='+encodeURIComponent(mem.session),{cache:'no-store'});if(!r.ok)return;applyServerPlus(await r.json())}catch(e){}}
+ const r=await api('/api/plus/status');if(r.status===200)applyServerPlus(r)}
 async function finishCheckout(){return false}
 
 /* ---- paywall ---- */
@@ -1907,8 +1985,7 @@ $('payGo').addEventListener('click',async()=>{const b=$('payGo');if(b.classList.
  if(payWaiting){checkPaid(true);return}
  b.classList.add('busy');const tabW=window.open('about:blank','_blank');
  // Real payment: Shopify checkout. Plus unlocks only once Shopify shows a paid order for this email (see syncPlus).
- try{const r=await fetch('/api/plus/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:mem.session})});
-  const d=await r.json().catch(()=>({}));if(!r.ok||!d.url)throw new Error(d.error||'checkout');
+ try{const d=await api('/api/plus/checkout',{method:'POST'});if(d.status!==200||!d.url)throw new Error(d.error||'checkout');
   if(tabW&&!tabW.closed)tabW.location.href=d.url;else location.href=d.url;
   b.classList.remove('busy');payWaiting=true;paintPay();watchPaid()
  }catch(e){if(tabW&&!tabW.closed)tabW.close();b.classList.remove('busy');thud();toast(navigator.onLine===false?'You’re offline. Try again when you’re back.':'Checkout isn’t available right now. Try again soon.')}});
@@ -1939,8 +2016,9 @@ function layout(){const R=document.documentElement,was=R.classList.contains('des
 /* ================= start ================= */
 Promise.race([Promise.all([preload,document.fonts?document.fonts.ready:0]),wait(1600)]).then(()=>wait(350)).then(()=>$('splash').classList.add('gone'));
 let live=false;try{live=!!sessionStorage.getItem('kite.live')}catch(e){}
-if(mem.session&&mem.stay===false&&!live){mem.session=null;persist()}
-if(mem.session&&mem.accounts[mem.session]){$('email').value=mem.session;enterApp(true)}else{go(0);showFlow(false);$('welcome').classList.remove('in');preload.then(()=>wait(500)).then(()=>{void $('welcome').offsetWidth;$('welcome').classList.add('in')})}
+if(mem.session&&mem.stay===false&&!live){const a=mem.accounts[mem.session];if(a&&a.token){api('/api/auth/signout',{method:'POST',token:a.token});a.token=null}mem.session=null;persist()}
+let needMove=false;if(mem.session&&mem.accounts[mem.session]&&!mem.accounts[mem.session].token){needMove=true;mem.session=null;persist()}
+if(mem.session&&mem.accounts[mem.session]){$('email').value=mem.session;enterApp(true)}else{if(needMove)setTimeout(()=>toast('Sign in once to save your account online'),1400);go(0);showFlow(false);$('welcome').classList.remove('in');preload.then(()=>wait(500)).then(()=>{void $('welcome').offsetWidth;$('welcome').classList.add('in')})}
 }
 </script>
 </body>
