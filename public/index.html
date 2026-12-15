@@ -850,7 +850,7 @@ html.desk,html.desk body{background:#f3f6fb}
 #main .mv1{color:#c9ccd1;border-radius:4px;padding:2px 6px;cursor:pointer}
 #main .mv1.on{background:var(--pn2);color:#fff;box-shadow:none}
 #main .mlist .em{color:var(--mt)}
-#main .gmid{order:1;flex:1;justify-content:center}
+#main .gmid{order:1;flex:1;justify-content:flex-start}
 #main .gctl{order:2}
 #main .prow{padding:7px 10px;gap:10px}
 #main .pav{width:36px;height:36px;border-radius:6px;background:var(--pn2)}
@@ -909,9 +909,10 @@ html.desk,html.desk body,.desk .app{background:#302e2b}
 .desk #main .board{width:100%}
 .desk #main .gmid{order:initial}
 .desk #rsheet .sheet,.desk #opts .sheet{width:400px}
-.desk #main .gmid{flex:none;width:min(calc(100dvh - 190px),calc(100vw - 236px - 72px - 390px))}
+.desk #main .gbody{--bw:min(calc(100dvh - 190px),calc(100vw - 236px - 72px - 390px));align-items:center}
+.desk #main .gmid{flex:none;width:var(--bw)}
 .desk #main .nav .nplus{color:#fff}
-.desk #main .gside{margin:52px 0}
+.desk #main .gside{margin:0;height:var(--bw);min-height:300px}
 
 /* ===== home like a real chess app ===== */
 #main .hbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:4px 0 10px}
@@ -978,7 +979,8 @@ html:not(.desk) #main .nav button>span{width:27px;height:27px}
 #rCard{cursor:pointer}
 .lbrow .rk{font:800 16px var(--f);color:var(--tx)}
 #main .lbrow .rk.r1{background:#f5c542;color:#3a2a00}#main .lbrow .rk.r2{background:#d3d9e0;color:#2b3036}#main .lbrow .rk.r3{background:#e3a56f;color:#3a1f08}
-#main .lbrow.mine{box-shadow:0 0 0 2px var(--blue)}
+#main .lbrow.mine{background:#1f7aff1f;box-shadow:inset 0 0 0 2px var(--blue)}
+#lbList{display:grid;gap:8px}
 #main .lbrow .res{font:800 15px var(--f);color:var(--tx)}
 .lbnote{color:var(--mt);font:700 14px var(--f);text-align:center;padding:28px 8px}
 #lbMe{margin:2px 0 14px}
