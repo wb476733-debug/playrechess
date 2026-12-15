@@ -909,7 +909,9 @@ html.desk,html.desk body,.desk .app{background:#302e2b}
 .desk #main .board{width:100%}
 .desk #main .gmid{order:initial}
 .desk #rsheet .sheet,.desk #opts .sheet{width:400px}
-.desk #main .gbody{--bw:min(calc(100dvh - 190px),calc(100vw - 236px - 72px - 390px));align-items:center}
+.desk #main #game{--bw:min(calc(100dvh - 190px),calc(100vw - 236px - 72px - 390px))}
+.desk #main .gbody{align-items:center;justify-content:center;gap:28px}
+.desk #main .gtop{max-width:calc(var(--bw) + 388px);width:100%;margin:0 auto}
 .desk #main .gmid{flex:none;width:var(--bw)}
 .desk #main .nav .nplus{color:#fff}
 .desk #main .gside{margin:0;height:var(--bw);min-height:300px}
