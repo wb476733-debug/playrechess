@@ -6,7 +6,26 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Chessit</title>
+<title>Chessit · Clean, calm chess</title>
+<meta name="description" content="Play chess in your browser against smart bots at four levels, or pass and play with a friend. Free to start, no download.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Chessit">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chessit">
+<meta property="og:title" content="Chessit · Clean, calm chess">
+<meta property="og:description" content="Play chess against smart bots or a friend, right in your browser.">
+<meta property="og:url" content="https://playrechess.netlify.app/">
+<meta property="og:image" content="https://playrechess.netlify.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Chessit logo next to a blue chess board">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chessit · Clean, calm chess">
+<meta name="twitter:description" content="Play chess against smart bots or a friend, right in your browser.">
+<meta name="twitter:image" content="https://playrechess.netlify.app/og.png">
 <meta name="claude:search" content="Chessit, a minimal white and blue chess app. Sign up with email, name, username and birthday, then play a bot at four levels or pass and play on one screen. Hard and Master bots and move hints come with a one-time Chessit Plus unlock. Like a clean, stripped down chess.com.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=block" rel="stylesheet">
@@ -1820,7 +1839,7 @@ function paintTop(){const a=me();
 $('tcs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.tc=+b.dataset.i;store.set('cfg',cfg);paintHome();buzz(5)});
 $('navPlus').addEventListener('click',()=>openPaywall('pill'));
 $('navMe').addEventListener('click',()=>setTab('tMe'));
-function setTab(t){tab=t;if(!$('game').classList.contains('off')){botTok++;if(G)G.thinking=false;closeSheet('rsheet');scr('home')}document.querySelectorAll('.tpanel').forEach(p=>p.classList.toggle('on',p.id===t));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+function setTab(t){tab=t;if(!$('game').classList.contains('off')){botTok++;if(G)G.thinking=false;save();closeSheet('rsheet');scr('home')}document.querySelectorAll('.tpanel').forEach(p=>p.classList.toggle('on',p.id===t));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  if(t==='tGames')renderGames();else if(t==='tMe')renderMe();else if(t==='tRanks')renderRanks();else paintHome()}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||(b.dataset.t===tab&&$('game').classList.contains('off')))return;buzz(6);click();setTab(b.dataset.t)});
 
@@ -1993,7 +2012,8 @@ $('cResign').addEventListener('click',()=>{if(!G||G.over)return;if(!armed('cResi
  const loser=G.mode==='bot'?G.me:G.s.turn;botTok++;G.thinking=false;const st={over:true,winner:loser==='w'?'b':'w',why:'resignation'};G.over=st;paint();save();finish(st)});
 function armed(id,txt){const b=$(id),sp=b.querySelector('span:last-child');if(b._arm){clearTimeout(b._arm);b._arm=0;b.classList.remove('warn');sp.textContent=b._lbl;return true}
  b._lbl=sp.textContent;sp.textContent=txt;b.classList.add('warn');b._arm=setTimeout(()=>{b._arm=0;b.classList.remove('warn');sp.textContent=b._lbl},2500);return false}
-$('gBack').addEventListener('click',()=>{botTok++;if(G)G.thinking=false;closeSheet('rsheet');scr('home')});
+$('gBack').addEventListener('click',()=>{botTok++;if(G)G.thinking=false;save();closeSheet('rsheet');scr('home')});
+addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* result */
 function score(w){return !w?'½–½':w==='w'?'1–0':'0–1'}
