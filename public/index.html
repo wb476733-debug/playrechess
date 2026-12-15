@@ -76,7 +76,7 @@ button{font:inherit;color:inherit}
 .wcopy p{color:var(--mute);font:600 19px/1.4 var(--f);margin:0 auto 30px;max-width:17em}
 .wbtns{padding:0 26px}
 .terms{color:var(--mute);font:500 14px/1.45 var(--f);text-align:center;margin:18px 0 16px}
-.terms b{color:#6f737b;font-weight:700}
+.terms b,.terms a{color:#6f737b;font-weight:700;text-decoration:none}.terms a:hover{text-decoration:underline}
 
 /* ---------- top bar ---------- */
 .top{position:absolute;left:0;right:0;top:0;z-index:4;height:calc(56px + env(safe-area-inset-top));padding:calc(6px + env(safe-area-inset-top)) 14px 0;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;pointer-events:none;transition:opacity .3s}
@@ -1052,7 +1052,7 @@ html:not(.desk) #main .nav button>span{width:27px;height:27px}
     </div>
     <div class="wbtns">
       <button class="btn" id="goUp" type="button"><span class="lbl">Get Started</span></button>
-      <p class="terms">By using Chessit, you agree to our <b>Terms of Use</b> and <b>Privacy Policy</b>.</p>
+      <p class="terms">By using Chessit, you agree to our <a href="/terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
       <button class="pill" id="goIn" type="button">I already have an account</button>
     </div>
   </section>
