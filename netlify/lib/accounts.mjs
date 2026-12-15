@@ -14,7 +14,7 @@ export const json = (body, status = 200) => Response.json(body, { status, header
 export const cleanEmail = e => (typeof e === 'string' ? e.trim().toLowerCase() : '')
 export const validEmail = e => typeof e === 'string' && e.length <= 254 && /^[^@\s"]{1,64}@[^@\s"]+\.[^@\s"]{2,}$/.test(e)
 export const HANDLE_RE = /^[a-z0-9._]{3,20}$/
-const RESERVED = new Set(['kite', 'admin', 'support', 'help', 'team', 'official', 'rechess', 'moderator', 'staff'])
+const RESERVED = new Set(['kite', 'admin', 'support', 'help', 'team', 'official', 'rechess', 'chessit', 'moderator', 'staff'])
 const SESSION_DAYS = 60
 export const BOTS = [400, 800, 1300, 1800] // bot ratings by level, same as LV in the page
 export const START_RATING = 800

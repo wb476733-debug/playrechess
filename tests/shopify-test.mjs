@@ -8,7 +8,7 @@ const H={headers:{authorization:'Bearer '+su.token}},st=()=>fetch(B+'/api/plus/s
 let r=await fetch(B+'/api/plus/status?email='+email);assert.equal(r.status,401);r=await fetch(B+'/api/plus/checkout',{method:'POST'});assert.equal(r.status,401);console.log('0 Plus status and checkout need a signed-in account (no looking up other people by email)')
 r=await st().then(r=>r.json());assert.equal(r.active,false);console.log('1 before paying: not Plus')
 r=await fetch(B+'/api/plus/checkout',{method:'POST',...H}).then(r=>r.json())
-assert.equal(r.url,`http://localhost:4002/cart/${variantId}:1?checkout[email]=player%40example.com&attributes[rechess_email]=player%40example.com&ref=rechess`);console.log('2 checkout link points at the Rechess Plus product with the email filled in')
+assert.equal(r.url,`http://localhost:4002/cart/${variantId}:1?checkout[email]=player%40example.com&attributes[rechess_email]=player%40example.com&ref=rechess`);console.log('2 checkout link points at the Chessit Plus product with the email filled in')
 // UI
 let opened=[],errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message))
 const acct={accounts:{[email]:{name:'Test Player',handle:'tester',bio:'',m:1,d:1,y:2000,created:Date.now(),rating:800,token:su.token,server:true,plus:{active:true,plan:'code',via:'code',since:Date.now()}}},session:email,stay:true}
@@ -25,7 +25,7 @@ console.log('4 button opens Shopify checkout in a new tab and the paywall turns 
 $('pwOpen').click();await wait(100);assert.equal(opened.length,2);assert.equal(opened[1],opened[0]);console.log('4b "Open checkout again" reopens the same checkout')
 await fetch(opened[0]);await fetch('http://localhost:4002/pay?email='+encodeURIComponent(email));console.log('5 paid on the store')
 await wait(5000);assert.equal(saved().plus?.active,true);assert.equal(saved().plus.via,'shop');assert.ok($('pay').classList.contains('on')&&$('payDone').classList.contains('on')&&!$('payWait').classList.contains('on'));assert.equal($('pdGo').textContent.trim(),'Play the Hard bot');assert.ok(!$('lvls').querySelectorAll('.bot')[3].querySelector('.lk'))
-console.log('6 Rechess saw the paid order by itself: Plus on, Master unlocked, order',saved().plus.order)
+console.log('6 Chessit saw the paid order by itself: Plus on, Master unlocked, order',saved().plus.order)
 $('pdDone').click();await wait(100);assert.ok(!$('pay').classList.contains('on'));console.log('6b unlocked screen shows, Done closes it')
 shop.db.orders[0].displayFinancialStatus='REFUNDED';r=await st().then(r=>r.json());assert.equal(r.active,false);console.log('7 refunded order: Plus turns off')
 shop.db.orders[0].displayFinancialStatus='PAID';shop.db.orders[0].cancelledAt=new Date().toISOString();r=await st().then(r=>r.json());assert.equal(r.active,false);console.log('8 cancelled order: no Plus')
