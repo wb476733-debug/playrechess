@@ -450,6 +450,47 @@ button{font:inherit;color:inherit}
 :where(.pwall.on .feats li){animation:kin .45s var(--ease) both}
 :where(.pwall.on .feats li:nth-child(1)){animation-delay:.26s}:where(.pwall.on .feats li:nth-child(2)){animation-delay:.32s}:where(.pwall.on .feats li:nth-child(3)){animation-delay:.38s}
 .pwall.on .pwfoot{animation:kfade .5s ease .3s both}
+
+/* paywall: waiting for payment, and the unlocked moment */
+.pwstage{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;background:linear-gradient(180deg,#dcecff 0,#f4f9ff 240px,#fff 420px);transform:translate3d(100%,0,0);visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
+.pwstage.on{transform:none;visibility:visible;transition:transform .45s var(--ease)}
+.pwsbody{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:calc(54px + env(safe-area-inset-top)) 22px 12px;text-align:center}
+.pwsbody::-webkit-scrollbar{display:none}
+.pwstage .pkm{display:grid;place-items:center;border-radius:26px;background:linear-gradient(135deg,#1f7aff,#6b5bff);color:#fff;box-shadow:0 5px 0 #1748b8,0 14px 28px #1f7aff44}
+.pwring{position:relative;width:118px;height:118px;margin:0 auto 18px;display:grid;place-items:center}
+.pwring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#1f7aff00,#1f7aff 65%,#8b5cf6);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));animation:pwspin 1.1s linear infinite}
+.pwring .pkm{width:78px;height:78px;animation:sway 4s ease-in-out infinite}
+.pwring .pkm .gi{width:50px;height:50px}
+@keyframes pwspin{to{transform:rotate(1turn)}}
+.pwstage h3{margin:0 0 6px;font:800 28px var(--f);letter-spacing:-.03em}
+.pwstage h3 span{background:linear-gradient(90deg,#1f7aff,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pwstage .lead{margin:0 auto 20px;color:#6b7079;font:700 16px/1.35 var(--f);max-width:20em}
+.ordc{max-width:340px;margin:0 auto 20px;background:#fff;border-radius:18px;box-shadow:inset 0 0 0 2px #e3e6ea;padding:4px 16px;text-align:left}
+.orow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;font:800 16px var(--f)}
+.orow+.orow{box-shadow:0 -1px 0 #eef0f2}
+.orow.sub{font:700 14px var(--f);color:var(--mute)}
+.orow.sub span:last-child{color:#3d424b;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.psteps{list-style:none;padding:0;margin:0 auto;max-width:340px;display:grid;gap:13px;text-align:left}
+.psteps li{display:flex;align-items:center;gap:12px;font:800 15.5px var(--f);color:#9aa0a8;transition:color .3s}
+.ck{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px #d6d9de;display:grid;place-items:center;transition:background .3s,box-shadow .3s}
+.psteps li.cur{color:var(--ink)}
+.psteps li.cur .ck{box-shadow:inset 0 0 0 2.5px var(--blue)}
+.psteps li.cur .ck::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--blue);animation:pwpulse 1.2s ease-in-out infinite}
+.psteps li.done,.unl li{color:var(--ink)}
+.psteps li.done .ck,.unl .ck{background:var(--blue);box-shadow:none}
+.psteps li.done .ck::after,.unl .ck::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+@keyframes pwpulse{50%{transform:scale(.55);opacity:.45}}
+.pwstage .pwfoot .pill{margin-top:10px;height:46px;font-size:16px;background:#eef2f7}
+.pwstage .pwfoot .pwlink{display:block;margin:2px auto 0}
+.pdbadge{position:relative;width:124px;height:124px;margin:0 auto 22px}
+.pdbadge .pkm{position:absolute;inset:0;border-radius:38px}
+.pdbadge .pkm .gi{width:76px;height:76px}
+#payDone.on .pdbadge .pkm{animation:qpop .7s var(--spring) both}
+#payDone.on .confetti{animation:conf 1.2s var(--ease) forwards;animation-delay:var(--dl)}
+.unl{list-style:none;padding:0;margin:0 auto;max-width:320px;display:grid;gap:12px;text-align:left}
+.unl li{display:flex;align-items:center;gap:12px;font:800 16px var(--f)}
+:where(#payDone.on .pwsbody>*){animation:kin .5s var(--ease) both}
+:where(#payDone.on .pwsbody>:nth-child(2)){animation-delay:.25s}:where(#payDone.on .pwsbody>:nth-child(3)){animation-delay:.32s}:where(#payDone.on .pwsbody>:nth-child(n+4)){animation-delay:.4s}
 .plan.on{animation:tapb .35s var(--spring)}
 
 .gi{display:block;width:100%;height:100%}
@@ -1223,7 +1264,37 @@ html:not(.desk) #main .nav button>span{width:27px;height:27px}
     <div class="pwfoot">
       <button class="btn" id="payGo" type="button"><span class="lbl">Unlock for $9.99</span></button>
       <p class="payfine" id="payFine"></p>
-      <p class="paynote" id="payNote">Secure checkout on the Rechess store · Shop Pay, Apple Pay, cards</p>
+      <p class="paynote" id="payNote">Opens secure Shopify checkout in a new tab · Apple Pay, Shop Pay, cards</p>
+    </div>
+    <div class="pwstage" id="payWait" aria-hidden="true">
+      <div class="pwsbody">
+        <div class="pwring"><span class="pkm" data-ic="queen"></span></div>
+        <h3 id="pwT">Waiting for your payment</h3>
+        <p class="lead" id="pwLead">Finish paying in the checkout tab. Plus turns on here as soon as it goes through.</p>
+        <div class="ordc">
+          <div class="orow"><span>Rechess Plus · Lifetime</span><b id="ordPrice">$9.99</b></div>
+          <div class="orow sub"><span>Account</span><span id="ordAcc"></span></div>
+          <div class="orow sub"><span>Pay with</span><span>Apple Pay, Shop Pay or card</span></div>
+        </div>
+        <ol class="psteps"><li id="ps1"><i class="ck"></i>Open secure checkout</li><li id="ps2"><i class="ck"></i>Pay in the checkout tab</li><li id="ps3"><i class="ck"></i>Plus unlocks right here</li></ol>
+      </div>
+      <div class="pwfoot">
+        <button class="btn" id="pwOpen" type="button"><span class="lbl">Open checkout again</span></button>
+        <button class="pill" id="pwCheck" type="button">I’ve paid, check now</button>
+        <button class="pwlink" id="pwCancel" type="button">Cancel</button>
+      </div>
+    </div>
+    <div class="pwstage" id="payDone" aria-hidden="true">
+      <div class="pwsbody">
+        <div class="pdbadge" id="pdBadge"><span class="pkm" data-ic="queen"></span></div>
+        <h3>You’re <span>Plus</span></h3>
+        <p class="lead">Thanks for supporting Rechess. These are unlocked on your account now, on every device.</p>
+        <ul class="unl"><li><i class="ck"></i>Hard and Master bots</li><li><i class="ck"></i>Hints when you’re stuck</li></ul>
+      </div>
+      <div class="pwfoot">
+        <button class="btn" id="pdGo" type="button"><span class="lbl">Play the Hard bot</span></button>
+        <button class="pwlink" id="pdDone" type="button">Done</button>
+      </div>
     </div>
   </div></div>
 
@@ -1968,29 +2039,53 @@ async function syncPlus(){const a=me();if(!a)return;
 async function finishCheckout(){return false}
 
 /* ---- paywall ---- */
-let plan='life';
+// Checkout itself stays on Shopify. The app keeps its place: checkout opens in a new tab,
+// this screen waits and checks /api/plus/status, and Plus unlocks here the moment the order is paid.
+let plan='life',payUrl='',payOpened=false,payWaiting=false,payTimer=0,payUntil=0;
+function payStage(s){for(const [id,k] of [['payWait','wait'],['payDone','done']]){const el=$(id),on=s===k;el.classList.toggle('on',on);el.setAttribute('aria-hidden',on?'false':'true')}}
 function openPaywall(src){$('toast').classList.remove('on');plan='life';paintPay();
  $('payWhy').textContent=src==='level'?'Hard and Master bots come with Rechess Plus.':src==='hint'?'Get the best move when you’re stuck.':'Go further with harder bots and hints.';
+ payStage(payWaiting?'wait':null);if(payWaiting)paintWait();
  closeSheet('rsheet');openSheet('pay')}
 function paintPay(){document.querySelectorAll('.plan').forEach(b=>b.classList.toggle('on',b.dataset.p===plan));const p=PLANS[plan];
- setLabel($('payGo'),payWaiting?'Waiting for your payment…':`Unlock for ${p.price}`);
- $('payFine').textContent=payWaiting?'Finish checkout in the new tab. Plus turns on here by itself.':'One payment. Plus is yours to keep.'}
+ setLabel($('payGo'),`Unlock for ${p.price}`);$('payFine').textContent='One payment. Plus is yours to keep.'}
+function paintWait(){const a=me();$('ordPrice').textContent=PLANS[plan].price;$('ordAcc').textContent=a&&a.handle?`@${a.handle}`:(mem.session||'');
+ $('ps1').className=payOpened?'done':'cur';$('ps2').className=payOpened?'cur':'';$('ps3').className='';
+ $('pwT').textContent=payOpened?'Waiting for your payment':'Almost there';
+ $('pwLead').textContent=payOpened?'Finish paying in the checkout tab. Plus turns on here as soon as it goes through.':'Tap below to open secure checkout. Plus turns on here as soon as you pay.';
+ setLabel($('pwOpen'),payOpened?'Open checkout again':'Open secure checkout')}
 $('plans').addEventListener('click',e=>{const b=e.target.closest('.plan');if(!b)return;plan=b.dataset.p;buzz(6);paintPay()});
 $('payX').addEventListener('click',()=>closeSheet('pay'));
 $('payGo').addEventListener('click',async()=>{const b=$('payGo');if(b.classList.contains('busy'))return;
- if(payWaiting){checkPaid(true);return}
  b.classList.add('busy');const tabW=window.open('about:blank','_blank');
- // Real payment: Shopify checkout. Plus unlocks only once Shopify shows a paid order for this email (see syncPlus).
+ // Real payment: Shopify checkout. Plus unlocks only once Shopify shows a paid order for this account (see syncPlus).
  try{const d=await api('/api/plus/checkout',{method:'POST'});if(d.status!==200||!d.url)throw new Error(d.error||'checkout');
-  if(tabW&&!tabW.closed)tabW.location.href=d.url;else location.href=d.url;
-  b.classList.remove('busy');payWaiting=true;paintPay();watchPaid()
+  payUrl=d.url;payOpened=false;
+  if(tabW&&!tabW.closed){try{tabW.opener=null}catch(e){}tabW.location.href=payUrl;payOpened=true}
+  b.classList.remove('busy');payWaiting=true;paintWait();payStage('wait');watchPaid()
  }catch(e){if(tabW&&!tabW.closed)tabW.close();b.classList.remove('busy');thud();toast(navigator.onLine===false?'You’re offline. Try again when you’re back.':'Checkout isn’t available right now. Try again soon.')}});
-let payWaiting=false,payTimer=0,payUntil=0;
-function watchPaid(){clearInterval(payTimer);payUntil=Date.now()+20*60e3;payTimer=setInterval(()=>{if(Date.now()>payUntil){clearInterval(payTimer);payWaiting=false;paintPay();return}checkPaid(false)},4000)}
+$('pwOpen').addEventListener('click',()=>{if(!payUrl)return;const w=window.open(payUrl,'_blank');if(w){try{w.opener=null}catch(e){}}
+ if(!w&&!payOpened){location.href=payUrl;return}payOpened=true;paintWait();watchPaid()});
+$('pwCheck').addEventListener('click',async()=>{const b=$('pwCheck');if(b.dataset.busy)return;b.dataset.busy=1;b.textContent='Checking…';
+ await checkPaid(true);delete b.dataset.busy;b.textContent='I’ve paid, check now'});
+$('pwCancel').addEventListener('click',()=>{clearInterval(payTimer);payWaiting=false;payStage(null);paintPay()});
+function watchPaid(){clearInterval(payTimer);payUntil=Date.now()+20*60e3;payTimer=setInterval(()=>{if(Date.now()>payUntil){clearInterval(payTimer);return}checkPaid(false)},4000)}
 async function checkPaid(manual){const was=isPlus();await syncPlus();
- if(isPlus()&&!was){clearInterval(payTimer);payWaiting=false;closeSheet('pay');setTimeout(()=>{paintPay();celebrate('Welcome to Rechess Plus','Hard bots and hints are unlocked.');chime()},250)}
+ if(isPlus()&&!was){clearInterval(payTimer);payWaiting=false;showUnlocked()}
  else if(manual)toast('No payment yet. It can take a minute after checkout.')}
+function inGame(){return !!(G&&!G.over&&!$('game').classList.contains('off'))}
+function showUnlocked(){if(!$('pay').classList.contains('on'))openSheet('pay');
+ $('pdBadge').querySelectorAll('.confetti').forEach(c=>c.remove());
+ $('pdBadge').insertAdjacentHTML('beforeend',Array.from({length:22},(_,i)=>{const a=i/22*Math.PI*2,r=120+((i*37)%50);const c=['#1f7aff','#ffd23f','#ff5fa2','#16a34a','#8b5cf6'][i%5];
+  return `<i class="confetti" style="background:${c};--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r).toFixed(0)}px;--rt:${(i*67)%360}deg;--dl:${(0.2+(i%4)*0.03).toFixed(2)}s"></i>`}).join(''));
+ setLabel($('pdGo'),inGame()?'Back to my game':'Play the Hard bot');
+ payStage(null);requestAnimationFrame(()=>payStage('done'));chime();paintPay()}
+$('pdGo').addEventListener('click',()=>{if(inGame()){closeSheet('pay');return}
+ cfg.lvl=2;store.set('cfg',cfg);paintHome();closeSheet('pay');
+ if(store.get('game',null)){scr('home');setTab('tPlay')}else setTimeout(playBot,250)});
+$('pdDone').addEventListener('click',()=>closeSheet('pay'));
 addEventListener('focus',()=>{if(payWaiting)checkPaid(false)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&payWaiting)checkPaid(false)});
 function celebrate(t,sub){$('celeT').textContent=t;$('celeS').textContent=sub;const c=$('cele');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');setTimeout(()=>c.classList.remove('on'),2600)}
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.modal.on')){closeSheets();return}
