@@ -46,4 +46,12 @@ r=await call('/api/auth/signout',{token:t1,method:'POST'});r=await call('/api/me
 // two results close together both land (the local Blobs server can't do truly simultaneous conditional writes, the real one can)
 const [a1,a2]=await Promise.all([1,2].map(async i=>{await new Promise(r=>setTimeout(r,i*300));const e=`p${i}@example.com`;const s=await call('/api/auth/signup',{body:{email:e,password:'Pawn1234x',name:'P'+i,handle:'pawn'+i,m:0,d:1,y:1999}});return call('/api/games',{token:s.token,body:{mode:'bot',lvl:0,me:'b',moves:fools,why:'checkmate',started:9}})}))
 assert.equal(a1.status,200);assert.equal(a2.status,200);r=await call('/api/leaderboard');assert.equal(r.total,3);console.log('11 two players finishing at once both reach the board')
+// time running out: the other side wins, unless it has only its king left (then it's a draw)
+{const {checkGame}=await import('../netlify/lib/accounts.mjs');const e4=[[52,36,'']],bare=[[53,37,""],[8,24,""],[52,36,""],[24,32,""],[60,52,""],[11,19,""],[59,60,""],[15,31,""],[37,29,""],[32,40,""],[49,40,""],[1,11,""],[50,34,""],[31,39,""],[60,39,""],[0,8,""],[39,7,""],[9,25,""],[7,6,""],[2,9,""],[6,5,""],[4,5,""],[34,25,""],[11,17,""],[62,45,""],[17,0,""],[54,46,""],[3,2,""],[52,53,""],[8,40,""],[57,40,""],[2,11,""],[61,34,""],[5,4,""],[34,13,""],[4,13,""],[40,50,""],[0,17,""],[53,62,""],[14,22,""],[29,22,""],[13,22,""],[58,49,""],[19,27,""],[36,27,""],[17,27,""],[45,28,""],[22,21,""],[28,11,""],[21,13,""],[51,43,""],[12,20,""],[48,32,""],[27,33,""],[50,33,""],[9,36,""],[43,36,""],[20,28,""],[11,28,""],[13,12,""],[28,38,""],[12,5,""],[49,14,""],[5,12,""],[33,16,""],[12,19,""],[16,10,""],[19,12,""]]
+assert.deepEqual(checkGame({moves:e4,why:'timeout',winner:'w',tc:300}),{winner:'w',why:'timeout'})
+assert.equal(checkGame({moves:e4,why:'timeout',winner:'b',tc:300}).err,'result_mismatch')
+assert.equal(checkGame({moves:e4,why:'timeout',winner:'w',tc:0}).err,'result_mismatch')
+assert.deepEqual(checkGame({moves:bare,why:'timeout',winner:null,tc:300}),{winner:null,why:'timeout'})
+assert.deepEqual(checkGame({moves:bare,why:'timeout',winner:'b',tc:300}),{winner:null,why:'timeout'})
+console.log('12 running out of time loses, but it\'s a draw when the other side has only a king')}
 console.log('ALL ACCOUNT TESTS PASSED');process.exit(0)

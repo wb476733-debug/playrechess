@@ -968,7 +968,7 @@ html.desk,html.desk body,.desk .app{background:#302e2b}
 #main .tcs button{height:auto;padding:12px 4px 10px;gap:2px;border-radius:12px}
 #main .tcs img{width:30px;height:30px;margin-bottom:4px}
 #main .sides button{height:72px;border-radius:12px}
-.wrow{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border:0;border-radius:12px;background:var(--pn);color:var(--tx);text-align:left;margin-bottom:8px}
+.wrow{text-decoration:none;display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border:0;border-radius:12px;background:var(--pn);color:var(--tx);text-align:left;margin-bottom:8px}
 .wrow:active{background:var(--pn2)}
 .wrow img{width:38px;height:38px;flex:none}
 .wrow span:not(.chev){flex:1;min-width:0}.wrow b{display:block;font:800 16px var(--f)}.wrow small{display:block;color:var(--mt);font:700 13px var(--f)}
@@ -1195,6 +1195,12 @@ html:not(.desk) #main .nav button>span{width:27px;height:27px}
       <div class="mlist2">
         <button class="wrow" id="mMember" type="button"><img src="img/crown.png" alt=""><span><b>Membership</b><small id="mMemberS"></small></span><span class="chev" data-ic="chev"></span></button>
         <button class="wrow" id="mGames" type="button"><img src="img/memo.png" alt=""><span><b>Game history</b><small>Every game you finish</small></span><span class="chev" data-ic="chev"></span></button>
+      </div>
+      <h2 class="sec">Help</h2>
+      <div class="mlist2">
+        <a class="wrow" id="mContact" href="https://www.cozydecor.org/pages/contact" target="_blank" rel="noopener"><img src="img/envelope.png" alt=""><span><b>Contact us</b><small>Questions, problems or ideas</small></span><span class="chev" data-ic="chev"></span></a>
+        <a class="wrow" href="/terms.html" target="_blank" rel="noopener"><img src="img/memo.png" alt=""><span><b>Terms of Use</b><small>The rules for using Chessit</small></span><span class="chev" data-ic="chev"></span></a>
+        <a class="wrow" href="/privacy.html" target="_blank" rel="noopener"><img src="img/locked.png" alt=""><span><b>Privacy Policy</b><small>What Chessit keeps and why</small></span><span class="chev" data-ic="chev"></span></a>
       </div>
       <div class="rows" id="aRows"></div>
       <div class="mebtns"><button class="pill" id="signout" type="button">Sign out</button>
@@ -1587,7 +1593,7 @@ $('fPw').addEventListener('submit',e=>{e.preventDefault();$('next').click()});
 $('eye').addEventListener('click',()=>{const s=pw.type==='password';pw.type=s?'text':'password';$('eye').style.color=s?'var(--blue)':'';$('eye').setAttribute('aria-label',s?'Hide password':'Show password');pw.focus()});
 $('change').addEventListener('click',()=>go(0));
 $('forgot').addEventListener('click',async()=>{
- const la=mem.accounts[email()];if(onServer||!(la&&la.hash)){toast('Password reset by email is coming soon');return}
+ const la=mem.accounts[email()];if(onServer||!(la&&la.hash)){if(await ask('Forgot your password?','Password reset by email isn’t ready yet. Send us a note from the contact page with your email and we’ll help you get back in.','Open contact page','key'))window.open(CONTACT,'_blank','noopener');return}
  if(await ask('Reset your password?','Chessit keeps accounts on this device, so resetting removes this account here. You can make it again right away.','Reset password','key')){
   delete mem.accounts[email()];persist();isNew=true;mode='signup';preparePw();setLabel($('next'),'Create account');segs();refresh()}
 });
@@ -1777,6 +1783,7 @@ const LV=[{n:'Easy',d:'Relaxed, makes mistakes',r:400},{n:'Medium',d:'Thinks a l
 const TC=[{n:'No clock',s:0},{n:'3 min',s:180,k:'Blitz'},{n:'5 min',s:300,k:'Blitz'},{n:'10 min',s:600,k:'Rapid'}];
 const tcName=s=>s?(TC.find(t=>t.s===s)||{n:Math.round(s/60)+' min'}).n:'No clock';
 const rating=()=>{const a=me();if(a.rating==null)a.rating=800;return a.rating};
+const CONTACT='https://www.cozydecor.org/pages/contact';
 const WHY={checkmate:'by checkmate',resignation:'by resignation',timeout:'on time',stalemate:'by stalemate',repetition:'by repetition','insufficient material':'by insufficient material','the 50-move rule':'by the 50-move rule'};
 const store={k:k=>'rechess.'+(mem.session||'_')+'.'+k,get(k,d){try{const v=localStorage.getItem(this.k(k));return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(this.k(k),JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(this.k(k))}catch(e){}}};
 let cfg={mode:'bot',lvl:1,side:'w',tc:0};
@@ -2019,7 +2026,7 @@ addEventListener('pagehide',()=>save());document.addEventListener('visibilitycha
 function score(w){return !w?'½–½':w==='w'?'1–0':'0–1'}
 function finish(st,silent){G.over=st;save();const d=silent?null:record(st);
  const w=st.winner,why=WHY[st.why]||st.why;let t,p;
- if(!w){t='Draw';p=why.replace(/^by /,'By ').replace(/^on /,'On ')}
+ if(!w){t='Draw';p=st.why==='timeout'?'Out of time, but the other side can’t checkmate':why.replace(/^by /,'By ').replace(/^on /,'On ')}
  else if(G.mode==='bot'){t=w===G.me?'You won!':'You lost';p=why[0].toUpperCase()+why.slice(1)}
  else{t=(w==='w'?'White':'Black')+' wins';p=why[0].toUpperCase()+why.slice(1)}
  $('rT').textContent=t;$('rP').textContent=`${score(w)} · ${p}`;
@@ -2028,7 +2035,7 @@ function finish(st,silent){G.over=st;save();const d=silent?null:record(st);
  setLabel($('rAgain'),G.mode==='bot'?'Rematch':'Play again');paint();
  if(!silent){sEnd();if(G.mode==='bot'&&w===G.me)chime()}openSheet('rsheet')}
 function paintOver(){const o=$('gOver');if(!G||!G.over){o.hidden=true;return}const w=G.over.winner;o.hidden=false;
- o.innerHTML=`<b>${score(w)}</b><span>${!w?'Draw':(w==='w'?'White':'Black')+' won'} ${esc(WHY[G.over.why]||G.over.why)}</span><div><button class="obtn" data-a="again" type="button">${G.mode==='bot'?'Rematch':'Play again'}</button><button class="obtn ghost2" data-a="new" type="button">New game</button><button class="obtn ghost2" data-a="pgn" type="button">Copy PGN</button></div>`}
+ o.innerHTML=`<b>${score(w)}</b><span>${!w&&G.over.why==='timeout'?'Draw · out of time, no mating material':(!w?'Draw':(w==='w'?'White':'Black')+' won')+' '+esc(WHY[G.over.why]||G.over.why)}</span><div><button class="obtn" data-a="again" type="button">${G.mode==='bot'?'Rematch':'Play again'}</button><button class="obtn ghost2" data-a="new" type="button">New game</button><button class="obtn ghost2" data-a="pgn" type="button">Copy PGN</button></div>`}
 $('gOver').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='again')$('rAgain').click();else if(a==='new')$('rHome').click();else copyPgn()});
 function pgn(){const d=new Date(),dt=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
  const nm=c=>G.mode==='bot'?(c===G.me?me().name:`Chessit ${LV[G.lvl].n} bot`):(c==='w'?'White':'Black');const res=G.over?(!G.over.winner?'1/2-1/2':G.over.winner==='w'?'1-0':'0-1'):'*';
@@ -2044,7 +2051,7 @@ function paintClocks(){if(!G)return;const on=!!G.tc,topC=flipped()?'w':'b',botC=
 setInterval(()=>{const now=performance.now(),dt=now-(G?G.last:now);if(!G)return;G.last=now;
  if(!G.tc||G.over||!G.hist.length||$('game').classList.contains('off')||!$('promo').hidden&&G.mode==='pass')return;
  const c=G.s.turn;G.clk[c]-=dt;
- if(G.clk[c]<=0){G.clk[c]=0;botTok++;G.thinking=false;const st={over:true,winner:c==='w'?'b':'w',why:'timeout'};G.over=st;thud();paint();finish(st);return}
+ if(G.clk[c]<=0){G.clk[c]=0;botTok++;G.thinking=false;const o=c==='w'?'b':'w',bare=!G.s.b.some(p=>p&&p.toUpperCase()!=='K'&&(p===p.toUpperCase())===(o==='w'));const st={over:true,winner:bare?null:o,why:'timeout'};G.over=st;thud();paint();finish(st);return}
  paintClocks();if(Math.random()<.05)save()},100);
 $('rAgain').addEventListener('click',()=>{closeSheet('rsheet');setTimeout(()=>startGame({mode:G.mode,lvl:G.lvl,tc:G.tc,me:G.mode==='bot'?(G.me==='w'?'b':'w'):'w'}),200)});
 $('rHome').addEventListener('click',()=>{closeSheet('rsheet');scr('home');setTab('tPlay')});

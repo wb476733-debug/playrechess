@@ -164,7 +164,13 @@ export function checkGame(g) {
   if (!WHYS.has(why)) return { err: 'bad_game' }
   if (st.over) { if (st.why !== why) return { err: 'result_mismatch' }; return { winner: st.winner, why } }
   if (why === 'resignation') { const w = g.winner === 'w' || g.winner === 'b' ? g.winner : null; return w ? { winner: w, why } : { err: 'bad_game' } }
-  if (why === 'timeout' && (g.tc | 0) > 0 && (g.winner === 'w' || g.winner === 'b')) return { winner: g.winner, why }
+  if (why === 'timeout' && (g.tc | 0) > 0) {
+    // The side to move ran out of time. The other side wins, unless it has only its king left and can't checkmate: then it's a draw.
+    const o = s.turn === 'w' ? 'b' : 'w'
+    const bare = !s.b.some(p => p && p.toUpperCase() !== 'K' && (p === p.toUpperCase()) === (o === 'w'))
+    if (bare) return { winner: null, why }
+    if (g.winner === o) return { winner: o, why }
+  }
   return { err: 'result_mismatch' }
 }
 export const eloDelta = (R0, botR, sc) => Math.round(32 * (sc - 1 / (1 + Math.pow(10, (botR - R0) / 400))))
